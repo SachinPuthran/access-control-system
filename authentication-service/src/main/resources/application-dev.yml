@@ -1,0 +1,9 @@
+spring:
+  mail:
+    host: localhost
+    port: 1025
+    # Use MailHog or similar for development
+
+logging:
+  level:
+    com.yourcompany: DEBUG

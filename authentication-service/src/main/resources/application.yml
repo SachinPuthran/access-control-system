@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: authentication-service
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:policy_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+server:
+  port: 8083
+
+authentication:
+  jwt:
+    secret: ${JWT_SECRET:your-secret-key-change-this-in-production-make-it-very-long-and-secure}
+    access-token-expiry: 3600 # 1 hour
+    refresh-token-expiry: 2592000 # 30 days
+
+  webauthn:
+    rp-id: ${RP_ID:localhost}
+    rp-name: ${RP_NAME:Example App}
+    rp-origin: ${RP_ORIGIN:http://localhost:3000}
+
+  yubikey:
+    client-id: ${YUBIKEY_CLIENT_ID:}
+    api-key: ${YUBIKEY_API_KEY:}
+    validation-servers: ${YUBIKEY_VALIDATION_SERVERS:}
+
+  oauth:
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+      redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8083/api/v1/auth/oauth/google/callback}
+
+logging:
+  level:
+    com.yourcompany: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: DEBUG

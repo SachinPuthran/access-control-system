@@ -1,0 +1,149 @@
+# Scalars
+scalar UUID
+scalar DateTime
+scalar BigDecimal
+
+# Types
+type Product {
+    id: UUID!
+    name: String!
+    description: String
+    price: BigDecimal!
+    stockQuantity: Int!
+    category: String
+    sku: String
+    active: Boolean!
+    images: [ProductImage!]!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type ProductImage {
+    id: UUID!
+    imageUrl: String!
+    isPrimary: Boolean!
+    displayOrder: Int!
+}
+
+type Category {
+    id: UUID!
+    name: String!
+    description: String
+    parentCategory: Category
+    subCategories: [Category!]!
+}
+
+# Connection types for pagination
+type ProductConnection {
+    edges: [ProductEdge!]!
+    pageInfo: PageInfo!
+    totalCount: Int!
+}
+
+type ProductEdge {
+    node: Product!
+    cursor: String!
+}
+
+type PageInfo {
+    hasNextPage: Boolean!
+    hasPreviousPage: Boolean!
+    startCursor: String
+    endCursor: String
+}
+
+# Input types
+input ProductFilter {
+    category: String
+    search: String
+    active: Boolean
+    minPrice: BigDecimal
+    maxPrice: BigDecimal
+}
+
+input CreateProductInput {
+    name: String!
+    description: String
+    price: BigDecimal!
+    stockQuantity: Int!
+    category: String
+    sku: String
+    images: [ProductImageInput!]
+}
+
+input UpdateProductInput {
+    id: UUID!
+    name: String
+    description: String
+    price: BigDecimal
+    stockQuantity: Int
+    category: String
+    sku: String
+    active: Boolean
+}
+
+input ProductImageInput {
+    imageUrl: String!
+    isPrimary: Boolean = false
+    displayOrder: Int = 0
+}
+
+# Queries
+type Query {
+    """
+    Get paginated list of products with optional filtering
+    """
+    products(
+        filter: ProductFilter
+        first: Int = 20
+        after: String
+    ): ProductConnection!
+
+    """
+    Get a single product by ID
+    """
+    product(id: UUID!): Product
+
+    """
+    Get a product by SKU
+    """
+    productBySku(sku: String!): Product
+
+    """
+    Get all categories
+    """
+    categories: [Category!]!
+
+    """
+    Get a single category by ID
+    """
+    category(id: UUID!): Category
+}
+
+# Mutations
+type Mutation {
+    """
+    Create a new product (requires authentication)
+    """
+    createProduct(input: CreateProductInput!): Product!
+
+    """
+    Update an existing product (requires authentication)
+    """
+    updateProduct(input: UpdateProductInput!): Product
+
+    """
+    Delete a product (requires authentication)
+    """
+    deleteProduct(id: UUID!): Boolean!
+
+    """
+    Activate a product (requires authentication)
+    """
+    activateProduct(id: UUID!): Product
+
+    """
+    Deactivate a product (requires authentication)
+    """
+    deactivateProduct(id: UUID!): Product
+}

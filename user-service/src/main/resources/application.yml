@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: user-service
+
+  redis:
+    host: localhost
+    port: 6379
+
+server:
+  port: 8081
+
+access-control:
+  service-name: user-service
+  policy-service-url: http://localhost:8080
+  cache-ttl-seconds: 60
+  excluded-paths:
+    - /actuator/**
+    - /error
+    - /api/public/**
+  jwt:
+    secret: your-secret-key-change-this-in-production-make-it-long-and-secure
+
+logging:
+  level:
+    com.yourcompany: DEBUG

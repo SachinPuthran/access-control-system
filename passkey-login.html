@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Passkey Login</title>
+</head>
+<body>
+<h1>Login with Passkey</h1>
+<input type="email" id="email" placeholder="Email">
+<button onclick="loginWithPasskey()">Login</button>
+
+<script>
+    async function loginWithPasskey() {
+        const email = document.getElementById('email').value;
+
+        // 1. Initiate passkey login
+        const initResponse = await fetch('/api/v1/auth/login/passkey/initiate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+        });
+
+        const options = await initResponse.json();
+
+        // 2. Use WebAuthn API
+        const credential = await navigator.credentials.get({
+            publicKey: {
+                challenge: Uint8Array.from(atob(options.challenge), c => c.charCodeAt(0)),
+                rpId: options.rpId,
+                allowCredentials: options.allowCredentials.map(cred => ({
+                    type: cred.type,
+                    id: Uint8Array.from(atob(cred.id), c => c.charCodeAt(0))
+                })),
+                userVerification: options.userVerification,
+                timeout: options.timeout
+            }
+        });
+
+        // 3. Send credential to server
+        const verifyResponse = await fetch('/api/v1/auth/login/passkey/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                credentialId: btoa(String.fromCharCode(...new Uint8Array(credential.rawId))),
+                authenticatorData: btoa(String.fromCharCode(...new Uint8Array(credential.response.authenticatorData))),
+                clientDataJSON: btoa(String.fromCharCode(...new Uint8Array(credential.response.clientDataJSON))),
+                signature: btoa(String.fromCharCode(...new Uint8Array(credential.response.signature)))
+            })
+        });
+
+        const result = await verifyResponse.json();
+
+        if (result.success) {
+            localStorage.setItem('token', result.accessToken);
+            window.location.href = '/dashboard';
+        } else {
+            alert('Login failed');
+        }
+    }
+</script>
+</body>
+</html>
